@@ -1,27 +1,56 @@
 package repositories
 
-import "habit_tracker/internal/interfaces"
+import (
+	"habit_tracker/internal/domain/entities"
+	"habit_tracker/internal/storages/habit"
+	"habit_tracker/internal/storages/habitLogs"
+	"time"
+)
 
 type HabitRepository struct {
-	storage interfaces.HabitStorage
+	habitStorage     habit.Storage
+	habitLogsStorage habitLogs.Storage
 }
 
-func NewHabitRepository(storage interfaces.HabitStorage) *HabitRepository {
-	return &HabitRepository{storage: storage}
+func NewHabitRepository(habitStorage habit.Storage, habitLogsStorage habitLogs.Storage) *HabitRepository {
+	return &HabitRepository{
+		habitStorage:     habitStorage,
+		habitLogsStorage: habitLogsStorage,
+	}
 }
 
-func (repository *HabitRepository) GetHabit(id int) (*interfaces.Habit, error) {
-	return repository.storage.GetHabitByID(id)
+func (r *HabitRepository) GetHabit(id int) (entities.Habit, error) {
+	return r.habitStorage.GetByID(id)
 }
 
-func (repository *HabitRepository) SaveHabits(habit *interfaces.Habit) {
-	repository.storage.SaveHabit(habit)
+func (r *HabitRepository) GetAllHabits() ([]entities.Habit, error) {
+	return r.habitStorage.GetAll()
 }
 
-func (repository *HabitRepository) UpdateHabit(id int, habit *interfaces.Habit) error {
-	return repository.storage.UpdateHabit(id, habit)
+func (r *HabitRepository) SaveHabits(habits []entities.Habit) error {
+	return r.habitStorage.Save(habits)
 }
 
-func (repository *HabitRepository) DeleteHabits(id int) error {
-	return repository.storage.DeleteHabit(id)
+func (r *HabitRepository) UpdateHabit(id int, habit entities.Habit) error {
+	return r.habitStorage.Update(id, habit)
+}
+
+func (r *HabitRepository) DeleteHabits(id int) error {
+	return r.habitStorage.Delete(id)
+}
+
+func (r *HabitRepository) GetLogsByHabitId(id int) ([]entities.HabitLogs, error) {
+	return r.habitLogsStorage.GetByHabitID(id)
+}
+
+func (r *HabitRepository) SaveLog(logs []entities.HabitLogs) error {
+	return r.habitLogsStorage.Save(logs)
+}
+
+func (r *HabitRepository) GetAllHabitsLogs() ([]entities.HabitLogs, error) {
+	return r.habitLogsStorage.GetAll()
+}
+
+func (r *HabitRepository) GetLog(id int, date time.Time) (entities.HabitLogs, error) {
+	return r.habitLogsStorage.GetByHabitIDAndDate(id, date)
 }
